@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import Icon from '../components/Icon.astro';
+import { education, experience, skills, type ResumeItem } from '../data/resume';
+import { site, showTodos } from '../data/site';
+import { url } from '../lib/url';
+const sections: { title: string; items: ResumeItem[] }[] = [
+  { title: 'Education', items: education },
+  { title: 'Experience', items: experience },
+];
+---
+<Base title="Resume" description="Resume of Laurens Timmer: education, experience and skills.">
+  <section class="container head">
+    <p class="eyebrow" data-reveal>Resume</p>
+    <h1 class="t-5xl" data-reveal>{site.name}</h1>
+    <p class="t-lg muted" data-reveal>{site.role} · {site.location}</p>
+    <div data-reveal>
+      {site.resumePdf
+        ? <a class="btn btn-primary" href={url(site.resumePdf)} download><Icon name="download" /> Download PDF</a>
+        : <span class="btn btn-primary" aria-disabled="true"><Icon name="download" /> PDF version coming soon</span>}
+    </div>
+    <Todo items={['Export the resume as PDF, put it in public/files/ and set resumePdf in src/data/site.ts']} />
+  </section>
+
+  {sections.map((s) => (
+    <section class="container block" aria-labelledby={`h-${s.title}`}>
+      <h2 class="t-2xl" id={`h-${s.title}`} data-reveal>{s.title}</h2>
+      <ol class="timeline">
+        {s.items.map((item) => (
+          <li class="item" data-reveal>
+            <p class="period mono t-sm muted">{item.period}</p>
+            <div>
+              <h3 class="t-lg">{item.title}</h3>
+              <p class="t-sm muted">{item.org}{item.place && ` · ${item.place}`}</p>
+              {item.text && <p class="t-base text">{item.text}</p>}
+              {showTodos && item.todo && <p class="todo-inline">TO FILL: {item.todo}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+
+  <section class="container block" aria-labelledby="h-skills">
+    <h2 class="t-2xl" id="h-skills" data-reveal>Skills</h2>
+    <div class="skills">
+      {skills.map((g) => (
+        <div class="card skill" data-reveal>
+          <h3 class="t-sm eyebrow">{g.group}</h3>
+          <ul class="chips">{g.items.map((i) => <li class="chip">{i}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding-top: 160px; padding-bottom: var(--s-600); display: grid; gap: var(--s-200); justify-items: start; }
+  .block { padding-bottom: var(--s-700); }
+  .block > h2 { margin-bottom: var(--s-300); }
+  .timeline { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .item { display: grid; grid-template-columns: 200px 1fr; gap: var(--s-300); padding: var(--s-300) 0; border-bottom: 1px solid var(--line); }
+  .item h3 { margin-bottom: var(--s-50); }
+  .text { margin-top: var(--s-100); max-width: 640px; }
+  .todo-inline { display: inline-block; margin-top: var(--s-100); }
+  .skills { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-300); }
+  .skill { padding: var(--s-300); display: grid; gap: var(--s-200); }
+  @media (max-width: 640px) {
+    .head { padding-top: 128px; }
+    .item { grid-template-columns: 1fr; gap: var(--s-75); }
+    .skills { grid-template-columns: 1fr; }
+  }
+</style>

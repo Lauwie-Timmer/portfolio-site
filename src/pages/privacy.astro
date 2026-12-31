@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Privacy" description="Privacy note for this website.">
+  <section class="container page">
+    <p class="eyebrow">Privacy</p>
+    <h1 class="t-4xl">Privacy note</h1>
+    <div class="prose">
+      <p>This website does not use cookies, analytics or tracking.</p>
+      <p>When you use the contact form, your name, email address and message are sent to me through a form service, only so I can reply to you. I do not share them with anyone else, and I delete messages when they are no longer needed.</p>
+      <p>Questions about your data? Use the contact form and I'll get back to you.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page { padding-top: 160px; display: grid; gap: var(--s-300); max-width: 760px; }
+  .prose { display: grid; gap: var(--s-200); }
+  .prose p { font-size: 1.125rem; line-height: 1.75rem; color: #2b2b2b; }
+</style>

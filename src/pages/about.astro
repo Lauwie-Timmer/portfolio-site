@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+---
+<Base title="About me" description="About Laurens Timmer: Applied Mathematics student at the University of Twente and freelance developer.">
+  <section class="container about">
+    <div class="photo card" data-reveal>
+      <div class="photo-inner" role="img" aria-label="Photo of Laurens Timmer (coming soon)"><span class="mono t-sm muted">Photo</span></div>
+    </div>
+    <div class="text">
+      <p class="eyebrow" data-reveal>About me</p>
+      <h1 class="t-5xl" data-reveal>Hi, I'm Laurens</h1>
+      <div class="prose" data-reveal>
+        <p>
+          I'm an Applied Mathematics student at the University of Twente in Enschede. In my bachelor thesis I studied
+          when the Recursive Logit route choice model breaks down in road networks with cycles. Along the way I worked on
+          projects in stochastic modeling, simulation, optimization and algorithms.
+        </p>
+        <p>
+          This year I follow the Creative Technology minor Smart Environments, where I work with sensors, Arduino, sound and
+          Blender. Next to my studies I'm a freelance AI automation developer: I build workflows, backends and apps for clients.
+        </p>
+      </div>
+      <div class="actions" data-reveal>
+        <a class="btn btn-primary" href={url('projects')}>See my projects <Icon name="arrowRight" /></a>
+        <a class="btn btn-ghost" href={url('resume')}>Resume</a>
+      </div>
+      <Todo items={['Add a profile photo (public/images/profile.jpg)', 'Rewrite the text above in your own voice', 'Add a paragraph on what drives you and what you are looking for (master\'s direction, kind of freelance work), plus something personal']} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about { padding-top: 160px; display: grid; grid-template-columns: 320px 1fr; gap: var(--s-700); align-items: start; }
+  .photo { padding: var(--s-75); position: sticky; top: 112px; }
+  .photo-inner { aspect-ratio: 4 / 5; border-radius: var(--r-lg); background: var(--surface-2); display: grid; place-items: center; }
+  .text { display: grid; gap: var(--s-300); }
+  .prose { display: grid; gap: var(--s-200); max-width: 640px; }
+  .prose p { font-size: 1.125rem; line-height: 1.75rem; color: #2b2b2b; }
+  .actions { display: flex; gap: var(--s-100); flex-wrap: wrap; }
+  @media (max-width: 800px) { .about { grid-template-columns: 1fr; padding-top: 128px; } .photo { position: static; max-width: 240px; } }
+</style>

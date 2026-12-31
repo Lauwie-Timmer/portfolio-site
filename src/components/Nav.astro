@@ -1,0 +1,97 @@
+---
+import { nav, site } from '../data/site';
+import { url, isCurrent } from '../lib/url';
+const path = Astro.url.pathname;
+---
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href={url('')} aria-label={`${site.name}, home`}>{site.shortName}</a>
+    <ul class="nav-links">
+      {nav.map((item) => (
+        <li>
+          <a href={url(item.href)} aria-current={isCurrent(path, item.href) ? 'page' : undefined}>{item.label}</a>
+        </li>
+      ))}
+    </ul>
+    <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+  <div class="menu" id="menu" hidden>
+    <ul>
+      {nav.map((item, i) => (
+        <li style={`--i:${i}`}>
+          <a href={url(item.href)} aria-current={isCurrent(path, item.href) ? 'page' : undefined}>{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<style>
+  .nav-wrap { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
+  .nav {
+    pointer-events: auto; position: relative; z-index: 2;
+    margin-top: var(--s-300); width: max-content;
+    display: flex; align-items: center; gap: var(--s-200);
+    padding: var(--s-50) var(--s-50) var(--s-50) var(--s-200);
+    border-radius: var(--r-full); border: 1px solid var(--line);
+    background: rgb(255 255 255 / 0.72);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .brand { font-weight: 600; font-size: .875rem; line-height: 1.25rem; text-decoration: none; letter-spacing: .02em; }
+  .nav-links { display: flex; gap: var(--s-25); list-style: none; margin: 0; padding: 0; }
+  .nav-links a {
+    display: block; padding: var(--s-75) var(--s-100); border-radius: var(--r-full);
+    font-size: .875rem; line-height: 1.25rem; font-weight: 600; text-decoration: none; color: var(--muted);
+    transition: background-color 500ms var(--ease), color 500ms var(--ease);
+  }
+  .nav-links a:hover { color: var(--text); background: var(--surface-2); }
+  .nav-links a[aria-current='page'] { color: #fff; background: var(--text); }
+
+  .burger { display: none; position: relative; width: 40px; height: 40px; border: 0; border-radius: var(--r-full); background: var(--surface-2); cursor: pointer; }
+  .burger span { position: absolute; left: 12px; right: 12px; height: 2px; border-radius: 2px; background: var(--text); transition: transform 700ms var(--ease), top 700ms var(--ease); }
+  .burger span:first-child { top: 15px; }
+  .burger span:last-child { top: 23px; }
+  .burger[aria-expanded='true'] span:first-child { top: 19px; transform: rotate(45deg); }
+  .burger[aria-expanded='true'] span:last-child { top: 19px; transform: rotate(-45deg); }
+
+  .menu {
+    position: fixed; inset: 0; z-index: 1; pointer-events: auto;
+    background: rgb(255 255 255 / 0.8); backdrop-filter: blur(64px); -webkit-backdrop-filter: blur(64px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .menu[hidden] { display: none; }
+  .menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-200); text-align: center; }
+  .menu li { opacity: 0; transform: translateY(48px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: calc(100ms + var(--i) * 50ms); }
+  .menu.open li { opacity: 1; transform: none; }
+  .menu a { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; text-decoration: none; color: var(--muted); }
+  .menu a[aria-current='page'] { color: var(--text); }
+
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+    .burger { display: block; }
+    .nav { gap: var(--s-400); }
+  }
+</style>
+
+<script>
+  const burger = document.querySelector<HTMLButtonElement>('.burger');
+  const menu = document.getElementById('menu');
+  if (burger && menu) {
+    const setOpen = (open: boolean) => {
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        menu.hidden = false;
+        requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('open')));
+      } else {
+        menu.classList.remove('open');
+        setTimeout(() => { if (!menu.classList.contains('open')) menu.hidden = true; }, 400);
+      }
+    };
+    burger.addEventListener('click', () => setOpen(burger.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  }
+</script>

@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+const live = Boolean(site.formEndpoint);
+---
+<Base title="Contact" description="Contact Laurens Timmer about projects, freelance work or master's opportunities.">
+  <section class="container contact">
+    <div class="intro">
+      <p class="eyebrow" data-reveal>Contact</p>
+      <h1 class="t-5xl" data-reveal>Let's talk</h1>
+      <p class="t-lg muted" data-reveal>Questions about a project, freelance work or a master's opportunity? Send me a message and I'll reply within a few days.</p>
+      <ul class="elsewhere" data-reveal>
+        {site.linkedin && <li><a class="btn btn-ghost" href={site.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" /> LinkedIn</a></li>}
+        {site.github && <li><a class="btn btn-ghost" href={site.github} rel="me noopener" target="_blank"><Icon name="github" /> GitHub</a></li>}
+        <li class="t-sm muted where"><Icon name="mapPin" size={16} /> {site.location}</li>
+      </ul>
+      <Todo items={['Create a free form endpoint (for example Formspree) and set formEndpoint in src/data/site.ts', 'Add your LinkedIn URL in src/data/site.ts']} />
+    </div>
+
+    <form class="form card" method="POST" action={live ? site.formEndpoint : undefined} novalidate data-reveal>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required />
+        <p class="error" id="name-error" hidden>Please enter your name.</p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+        <p class="error" id="email-error" hidden>Please enter a valid email address.</p>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="6" required></textarea>
+        <p class="error" id="message-error" hidden>Please write a message.</p>
+      </div>
+      <p class="t-xs muted">Your details are only used to answer your message. See the <a class="link" href={url('privacy')}>privacy note</a>.</p>
+      <button class="btn btn-primary" type="submit" disabled={!live}>
+        <Icon name="envelope" /> {live ? 'Send message' : 'Form opens soon'}
+      </button>
+      <p class="status t-sm" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .contact { padding-top: 160px; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-700); align-items: start; }
+  .intro { display: grid; gap: var(--s-300); }
+  .elsewhere { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-100); flex-wrap: wrap; align-items: center; }
+  .where { display: inline-flex; align-items: center; gap: var(--s-50); }
+  .form { padding: var(--s-400); display: grid; gap: var(--s-300); }
+  .field { display: grid; gap: var(--s-75); }
+  label { font-size: .875rem; line-height: 1.25rem; font-weight: 600; }
+  input, textarea { font: inherit; font-size: 1rem; line-height: 1.5rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-100) var(--s-100); transition: border-color 500ms var(--ease), background-color 500ms var(--ease); }
+  input:hover, textarea:hover { border-color: #cfccc4; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); background: #fff; }
+  [aria-invalid='true'] { border-color: #b3261e; }
+  .error { color: #b3261e; font-size: .875rem; line-height: 1.25rem; }
+  .form .btn { justify-self: start; }
+  @media (max-width: 800px) { .contact { grid-template-columns: 1fr; padding-top: 128px; } }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.form');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const rules: Record<string, (v: string) => boolean> = {
+      name: (v) => v.trim().length > 0,
+      email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+      message: (v) => v.trim().length > 0,
+    };
+    const check = (field: HTMLInputElement | HTMLTextAreaElement) => {
+      const ok = rules[field.name](field.value);
+      field.setAttribute('aria-invalid', String(!ok));
+      const err = document.getElementById(`${field.name}-error`);
+      if (err) err.hidden = ok;
+      if (!ok && err) field.setAttribute('aria-describedby', err.id);
+      return ok;
+    };
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((f) =>
+      f.addEventListener('blur', () => check(f)),
+    );
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')];
+      const valid = fields.map(check).every(Boolean);
+      if (!valid || !form.action) return;
+      status.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error();
+        form.reset();
+        status.textContent = 'Thanks. Your message was sent.';
+      } catch {
+        status.textContent = 'Your message could not be sent. Please try again later.';
+      }
+    });
+  }
+</script>

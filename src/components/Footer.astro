@@ -1,0 +1,35 @@
+---
+import { site } from '../data/site';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="name">{site.name}</p>
+      <p class="t-sm muted">{site.role} · {site.location}</p>
+    </div>
+    <ul class="footer-links">
+      <li><a href={url('contact')}><Icon name="envelope" /> Contact</a></li>
+      {site.linkedin && <li><a href={site.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" /> LinkedIn</a></li>}
+      {site.github && <li><a href={site.github} rel="me noopener" target="_blank"><Icon name="github" /> GitHub</a></li>}
+    </ul>
+  </div>
+  <div class="container footer-bottom t-xs muted">
+    <span>© {year} {site.name}</span>
+    <a href={url('privacy')}>Privacy</a>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--line); margin-top: var(--s-800); }
+  .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: var(--s-300); padding-top: var(--s-500); padding-bottom: var(--s-300); flex-wrap: wrap; }
+  .name { font-weight: 600; }
+  .footer-links { display: flex; gap: var(--s-75); list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+  .footer-links a { display: inline-flex; align-items: center; gap: var(--s-75); padding: var(--s-75) var(--s-100); border-radius: var(--r-full); border: 1px solid var(--line); text-decoration: none; font-size: .875rem; line-height: 1.25rem; font-weight: 600; transition: background-color 500ms var(--ease); }
+  .footer-links a:hover { background: var(--surface-2); }
+  .footer-bottom { display: flex; gap: var(--s-200); padding-bottom: var(--s-400); }
+  .footer-bottom a { text-decoration: none; }
+  .footer-bottom a:hover { text-decoration: underline; }
+</style>

@@ -1,0 +1,13 @@
+---
+// Shows "TO FILL" notes in development only (or with PUBLIC_SHOW_TODOS=true).
+import { showTodos } from '../data/site';
+interface Props { items?: string[]; title?: string }
+const { items = [], title = 'TO FILL' } = Astro.props;
+---
+{showTodos && (items.length > 0 || Astro.slots.has('default')) && (
+  <aside class="todo" aria-label="Notes for Laurens">
+    <strong>{title}</strong>
+    {items.length > 0 && <ul>{items.map((i) => <li>{i}</li>)}</ul>}
+    <slot />
+  </aside>
+)}

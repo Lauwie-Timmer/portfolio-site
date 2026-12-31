@@ -1,0 +1,106 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Todo from '../../components/Todo.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../lib/url';
+import { showTodos } from '../../data/site';
+import { stages } from '../../content.config';
+
+export async function getStaticPaths() {
+  const all = await getCollection('projects');
+  const order = (p: (typeof all)[number]) => stages.indexOf(p.data.stage) * 10000 - p.data.year * 10 + p.data.order;
+  const sorted = all.sort((a, b) => order(a) - order(b));
+  return sorted.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, prev: sorted[i - 1], next: sorted[i + 1] },
+  }));
+}
+
+const { project, prev, next } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const teamText = d.team.size === 1 ? 'Individual' : `${d.team.size} people`;
+const showTeam = d.team.size > 0 || showTodos;
+---
+<Base title={d.title} description={d.summary} image={d.cover}>
+  <article class="container case">
+    <a class="back t-sm" href={url('projects')}><Icon name="arrowLeft" size={16} /> All projects</a>
+
+    <header class="case-head" data-reveal>
+      <p class="eyebrow">{d.stage} · {d.period}{d.status !== 'ready' && ` · ${d.status}`}</p>
+      <h1 class="t-5xl title">{d.title}</h1>
+      <p class="t-lg muted summary">{d.summary}</p>
+    </header>
+
+    <dl class="facts card" data-reveal>
+      <div><dt><Icon name="user" size={16} /> Role</dt><dd>{d.role}</dd></div>
+      {showTeam && <div><dt><Icon name="users" size={16} /> Team</dt><dd>{d.team.size > 0 ? teamText : <span class="todo-inline">TO FILL</span>}{d.team.members.length > 0 && <span class="muted">: {d.team.members.join(', ')}{d.team.size > 1 && ' and me'}</span>}</dd></div>}
+      <div><dt><Icon name="function" size={16} /> Methods</dt><dd><ul class="chips">{d.methods.map((m) => <li class="chip">{m}</li>)}</ul></dd></div>
+      <div><dt><Icon name="wrench" size={16} /> Tools</dt><dd><ul class="chips">{d.tools.map((m) => <li class="chip">{m}</li>)}</ul></dd></div>
+      {d.supervisors.length > 0 && <div><dt>Supervisors</dt><dd>{d.supervisors.join(', ')}</dd></div>}
+      <div><dt>Course</dt><dd>{d.course}</dd></div>
+    </dl>
+
+    <Todo items={d.todo} />
+
+    {d.cover && (
+      <figure class="cover card" data-reveal>
+        <img src={url(d.cover)} alt={d.coverAlt ?? ''} />
+        {d.coverAlt && <figcaption class="t-sm muted">{d.coverAlt}</figcaption>}
+      </figure>
+    )}
+
+    <div class="prose" data-reveal data-todos={String(showTodos)}>
+      <Content />
+    </div>
+
+    {d.links.length > 0 && (
+      <section class="links" aria-label="Links">
+        <h2 class="t-xl">Links</h2>
+        <ul>{d.links.map((l) => <li><a class="btn btn-ghost" href={l.href.startsWith('http') ? l.href : url(l.href)}>{l.label} <Icon name="arrowUpRight" /></a></li>)}</ul>
+      </section>
+    )}
+
+    <nav class="pager" aria-label="More projects">
+      {prev ? <a href={url(`projects/${prev.id}`)} class="card"><span class="t-xs muted">Previous</span><span>{prev.data.title}</span></a> : <span></span>}
+      {next ? <a href={url(`projects/${next.id}`)} class="card next"><span class="t-xs muted">Next</span><span>{next.data.title}</span></a> : <span></span>}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .case { padding-top: 144px; display: grid; gap: var(--s-400); max-width: 880px; }
+  .back { display: inline-flex; align-items: center; gap: var(--s-50); width: max-content; font-weight: 600; text-decoration: none; color: var(--muted); transition: color 500ms var(--ease); }
+  .back:hover { color: var(--text); }
+  .case-head { display: grid; gap: var(--s-200); }
+  .title, .summary { max-width: 680px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-300); padding: var(--s-300); margin: 0; }
+  .facts dt { display: flex; align-items: center; gap: var(--s-50); font-size: .75rem; line-height: 1rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: var(--s-75); }
+  .facts dd { margin: 0; font-size: .875rem; line-height: 1.25rem; }
+  .cover { margin: 0; padding: var(--s-75); }
+  .cover img { border-radius: var(--r-lg); width: 100%; }
+  .cover figcaption { padding: var(--s-100) var(--s-75) var(--s-50); }
+  .prose { max-width: 680px; }
+  .prose :global(h2) { font-size: 1.5rem; line-height: 2rem; margin: var(--s-500) 0 var(--s-100); }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(p), .prose :global(li) { font-size: 1.125rem; line-height: 1.75rem; color: #2b2b2b; }
+  .prose :global(p + p) { margin-top: var(--s-200); }
+  .prose :global(ul) { padding-left: var(--s-300); }
+  .prose :global(a) { color: var(--accent); }
+  .prose :global(img) { border-radius: var(--r-xl); border: 1px solid var(--line); margin: var(--s-300) 0; }
+  .prose :global(strong) { font-weight: 600; }
+  /* empty sections (a heading with no text yet): hidden on the live site, marked in development */
+  .prose[data-todos='false'] :global(h2:is(:has(+ h2), :last-child)) { display: none; }
+  .prose[data-todos='true'] :global(h2:is(:has(+ h2), :last-child))::after { content: '  TO FILL'; font-family: var(--mono); font-size: .75rem; color: var(--todo); background: var(--todo-bg); border-radius: var(--r-md); padding: 0 var(--s-50); vertical-align: middle; }
+  .links ul { list-style: none; padding: 0; margin: var(--s-200) 0 0; display: flex; gap: var(--s-100); flex-wrap: wrap; }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-300); margin-top: var(--s-500); }
+  .pager a { display: grid; gap: var(--s-50); padding: var(--s-200) var(--s-300); text-decoration: none; font-weight: 600; transition: transform 700ms var(--ease); }
+  .pager a:hover { transform: translateY(-2px); }
+  .pager .next { text-align: right; }
+  @media (max-width: 640px) {
+    .case { padding-top: 120px; }
+    .facts, .pager { grid-template-columns: 1fr; }
+    .title { font-size: 2.25rem; line-height: 2.5rem; }
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+---
+<Base title="Page not found">
+  <section class="container nf">
+    <p class="mono t-sm muted">Error 404</p>
+    <h1 class="t-5xl">This page does not exist</h1>
+    <p class="t-lg muted">The link may be old, or the page has moved. The projects page is a good place to start.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href={url('projects')}>Go to projects <Icon name="arrowRight" /></a>
+      <a class="btn btn-ghost" href={url('')}>Home</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-top: 200px; min-height: 70vh; display: grid; gap: var(--s-300); align-content: start; max-width: 760px; }
+  .actions { display: flex; gap: var(--s-100); flex-wrap: wrap; }
+</style>

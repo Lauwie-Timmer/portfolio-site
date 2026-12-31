@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { stages } from '../../content.config';
+
+const all = await getCollection('projects');
+const groups = stages
+  .map((stage) => ({
+    stage,
+    items: all.filter((p) => p.data.stage === stage).sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order),
+  }))
+  .filter((g) => g.items.length > 0);
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+<Base title="Projects" description="University projects by Laurens Timmer: research, modeling, simulation, optimization and algorithms.">
+  <section class="container head">
+    <p class="eyebrow" data-reveal>Portfolio</p>
+    <h1 class="t-5xl" data-reveal>Projects</h1>
+    <p class="t-lg muted intro" data-reveal>
+      Work from my Applied Mathematics bachelor, my minors and the Creative Technology module Smart Environments.
+      Each page explains the question, my role, the approach and what I learned.
+    </p>
+    <nav class="jump" aria-label="Jump to section" data-reveal>
+      {groups.map((g) => <a class="chip" href={`#${slug(g.stage)}`}>{g.stage}</a>)}
+    </nav>
+  </section>
+
+  {groups.map((g) => (
+    <section class="container group" id={slug(g.stage)} aria-labelledby={`h-${slug(g.stage)}`}>
+      <h2 class="t-2xl" id={`h-${slug(g.stage)}`} data-reveal>{g.stage}</h2>
+      <div class="grid">{g.items.map((p) => <ProjectCard project={p} />)}</div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .head { padding-top: 160px; padding-bottom: var(--s-600); display: grid; gap: var(--s-200); }
+  .intro { max-width: 680px; }
+  .jump { display: flex; gap: var(--s-75); flex-wrap: wrap; margin-top: var(--s-100); }
+  .jump a { text-decoration: none; transition: background-color 500ms var(--ease), color 500ms var(--ease); }
+  .jump a:hover { background: var(--text); color: #fff; }
+  .group { padding-bottom: var(--s-700); scroll-margin-top: 112px; }
+  .group h2 { margin-bottom: var(--s-300); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-300); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .head { padding-top: 128px; } }
+</style>

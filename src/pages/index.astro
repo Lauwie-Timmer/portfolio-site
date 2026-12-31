@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import TaglineReveal from '../components/TaglineReveal.astro';
+import Todo from '../components/Todo.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+
+const featured = (await getCollection('projects'))
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+---
+<Base>
+  <section class="hero container">
+    <p class="eyebrow" data-reveal>Applied Mathematics · University of Twente</p>
+    <h1 class="hero-title" data-reveal>Applied mathematician<br /> turning models into working tools</h1>
+    <p class="hero-sub t-lg muted" data-reveal>
+      I'm Laurens Timmer. I build mathematical models of traffic, hospitals and algorithms,
+      and write the code to test them. Below are my university projects and what I learned from each one.
+    </p>
+    <div class="hero-actions" data-reveal>
+      <a class="btn btn-primary" href={url('projects')}>View my projects <Icon name="arrowRight" /></a>
+      <a class="text-link t-sm" href={url('resume')}>Or read my resume</a>
+    </div>
+    <p class="proof t-sm muted" data-reveal>BSc thesis on route choice models · Freelance AI automation developer</p>
+    <Todo items={['Check that the headline and intro sound like you', 'Add a photo or visual to the hero if you want one']} />
+  </section>
+
+  <section class="section container" aria-labelledby="featured">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="eyebrow">Selected work</p>
+        <h2 id="featured" class="t-3xl">Featured projects</h2>
+      </div>
+      <a class="text-link t-sm" href={url('projects')}>All projects <Icon name="arrowRight" size={16} /></a>
+    </div>
+    <div class="grid">
+      {featured.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  <TaglineReveal lines={['Every project here started', 'as a vague question and ended', 'as a model someone could use.']} />
+  <div class="container"><Todo items={['Tagline above is a draft: rewrite it in your own words']} /></div>
+
+  <section class="section container about-teaser" aria-labelledby="about-h">
+    <div data-reveal>
+      <p class="eyebrow">About</p>
+      <h2 id="about-h" class="t-3xl">Mathematics first, code close behind</h2>
+    </div>
+    <div class="about-text" data-reveal>
+      <p class="t-lg muted">
+        I study Applied Mathematics at the University of Twente and follow the Creative Technology minor Smart Environments.
+        Next to my studies I build automations and apps as a freelance developer.
+      </p>
+      <a class="btn btn-ghost" href={url('about')}>More about me <Icon name="arrowRight" /></a>
+    </div>
+  </section>
+
+  <section class="section container cta" aria-labelledby="cta-h" data-reveal>
+    <h2 id="cta-h" class="t-3xl">Want to talk about a project or a master's place?</h2>
+    <a class="btn btn-primary" href={url('contact')}>Get in touch <Icon name="arrowRight" /></a>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-top: 176px; padding-bottom: var(--s-700); display: grid; gap: var(--s-300); }
+  .hero-title {
+    max-width: 680px; font-size: 3.75rem; line-height: 1; letter-spacing: -0.03em; font-weight: 600;
+    background: linear-gradient(90deg, #000000, #666666); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-sub { max-width: 680px; }
+  .hero-actions { display: flex; align-items: center; gap: var(--s-300); flex-wrap: wrap; }
+  .proof { font-family: var(--mono); }
+  .text-link { display: inline-flex; align-items: center; gap: var(--s-50); font-weight: 600; text-decoration: none; color: var(--text); border-bottom: 1px solid var(--line); padding-bottom: var(--s-25); transition: border-color 500ms var(--ease); }
+  .text-link:hover { border-color: var(--text); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-300); }
+  .about-teaser { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--s-500); align-items: start; }
+  .about-text { display: grid; gap: var(--s-300); justify-items: start; }
+  .cta { display: flex; justify-content: space-between; align-items: center; gap: var(--s-300); flex-wrap: wrap; border-top: 1px solid var(--line); }
+  .cta h2 { max-width: 560px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) {
+    .hero { padding-top: 128px; }
+    .hero-title { font-size: 2.25rem; line-height: 2.5rem; }
+    .grid, .about-teaser { grid-template-columns: 1fr; }
+  }
+</style>

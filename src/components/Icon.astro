@@ -1,0 +1,24 @@
+---
+// Phosphor icons (regular weight), inlined as SVG.
+import arrowRight from '@phosphor-icons/core/assets/regular/arrow-right.svg?raw';
+import arrowLeft from '@phosphor-icons/core/assets/regular/arrow-left.svg?raw';
+import arrowUpRight from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?raw';
+import github from '@phosphor-icons/core/assets/regular/github-logo.svg?raw';
+import linkedin from '@phosphor-icons/core/assets/regular/linkedin-logo.svg?raw';
+import envelope from '@phosphor-icons/core/assets/regular/envelope.svg?raw';
+import download from '@phosphor-icons/core/assets/regular/download-simple.svg?raw';
+import mapPin from '@phosphor-icons/core/assets/regular/map-pin.svg?raw';
+import users from '@phosphor-icons/core/assets/regular/users.svg?raw';
+import user from '@phosphor-icons/core/assets/regular/user.svg?raw';
+import wrench from '@phosphor-icons/core/assets/regular/wrench.svg?raw';
+import function_ from '@phosphor-icons/core/assets/regular/function.svg?raw';
+import file from '@phosphor-icons/core/assets/regular/file-text.svg?raw';
+
+const icons = { arrowRight, arrowLeft, arrowUpRight, github, linkedin, envelope, download, mapPin, users, user, wrench, function: function_, file };
+export type IconName = keyof typeof icons;
+
+interface Props { name: IconName; size?: number; label?: string }
+const { name, size = 18, label } = Astro.props;
+const svg = icons[name].replace('<svg', `<svg width="${size}" height="${size}" fill="currentColor" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}`);
+---
+<Fragment set:html={svg} />

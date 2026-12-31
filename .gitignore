@@ -1,0 +1,17 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# local only: group work, drafts, ProfDev documents (see docs/private/README.md)
+docs/private/
+
+# env and editor files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
