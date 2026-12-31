@@ -16,3 +16,6 @@ Keep adding a line every time you use AI, and note **what you changed yourself**
 | 8 Dec 2026 | Claude | Filled the empty "How will you know" row and the risks row in my own Challenge doc, fixed typos | Wrote all other content myself |
 | 8 Dec 2026 | Claude | Created the "Portfolio material" folder in Drive with notes per project | TO FILL: role, team, results |
 | 31 Dec 2026 | Claude | Set up this repository: docs folder, site structure (Astro), first draft texts with TO FILL markers | Chose the structure and content; TO FILL |
+| 31 Dec 2026 | Claude | Created the GitHub repository, switched on GitHub Pages and deployed the site | Signed in to GitHub and approved each step |
+| 31 Dec 2026 | Claude | Researched 12 freelancer portfolio sites and recommended what to copy (see the ProfDev plan, section 5e) | Decided to make the home page the About page |
+| 31 Dec 2026 | Claude | Rebuilt the home page as the About page (story, proof facts, services, master's card, timeline) | TO FILL: rewrite the story, add photo and Upwork details |
