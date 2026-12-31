@@ -8,7 +8,7 @@ This folder holds the source material for the portfolio. It is not part of the w
 |---|---|---|
 | `projects/NN-name/notes.md` | One notes file per project: context, role, team, methods, result, what I liked. Fill in everything marked **TO FILL**. These notes become the case study pages in `src/content/projects/`. | Yes |
 | `projects/01-bsc-thesis/code`, `plots` | My own thesis code and the turn-fraction plots | Yes |
-| `resume/notes.md` | Material for the Resume and About pages | Yes |
+| `resume/notes.md` | Material for the Resume and the home (About) page | Yes |
 | `profdev/` | ProfDev plan, AI-use log and hours log for the reflection report | Yes |
 | `private/` | Group reports and group code, the thesis draft, ProfDev documents and course material | **No** (see `.gitignore`) |
 | `checklist.md` | Status overview of all projects (copy of the Drive checklist) | Yes |

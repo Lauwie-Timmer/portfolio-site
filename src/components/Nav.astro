@@ -9,7 +9,7 @@ const path = Astro.url.pathname;
     <ul class="nav-links">
       {nav.map((item) => (
         <li>
-          <a href={url(item.href)} aria-current={isCurrent(path, item.href) ? 'page' : undefined}>{item.label}</a>
+          <a href={url(item.href)} class:list={{ cta: item.cta }} aria-current={isCurrent(path, item.href) ? 'page' : undefined}>{item.label}</a>
         </li>
       ))}
     </ul>
@@ -48,6 +48,9 @@ const path = Astro.url.pathname;
   }
   .nav-links a:hover { color: var(--text); background: var(--surface-2); }
   .nav-links a[aria-current='page'] { color: #fff; background: var(--text); }
+  .nav-links a.cta { color: var(--text); background: var(--surface); border: 1px solid var(--line); padding: calc(var(--s-75) - 1px) calc(var(--s-100) - 1px); }
+  .nav-links a.cta:hover { background: var(--surface-2); }
+  .nav-links a.cta[aria-current='page'] { color: #fff; background: var(--text); border-color: var(--text); }
 
   .burger { display: none; position: relative; width: 40px; height: 40px; border: 0; border-radius: var(--r-full); background: var(--surface-2); cursor: pointer; }
   .burger span { position: absolute; left: 12px; right: 12px; height: 2px; border-radius: 2px; background: var(--text); transition: transform 700ms var(--ease), top 700ms var(--ease); }

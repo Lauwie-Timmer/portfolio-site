@@ -8,9 +8,11 @@ Personal portfolio and resume website of Laurens Timmer, built for ProfDev (Crea
 portfolio-site/
 ├── src/
 │   ├── content/projects/   one Markdown file per project = one case study page
-│   ├── data/site.ts        name, links, form endpoint, resume PDF (fill in the empty values)
+│   ├── data/site.ts        name, links, photo, Upwork, form endpoint, resume PDF (fill in the empty values)
+│   ├── data/about.ts       home page content: now/open-to lines, proof facts, services, timeline
+│   ├── data/story.md       the three story paragraphs on the home page (plain text with links)
 │   ├── data/resume.ts      education, experience, skills
-│   ├── pages/              Home, Projects, project pages, Resume, About, Contact, Privacy, 404
+│   ├── pages/              Home (= About), Projects, project pages, Resume, Contact, Privacy, 404
 │   ├── components/         navigation, footer, project card, icons, tagline section
 │   ├── layouts/Base.astro  shared page layout and meta tags
 │   └── styles/global.css   colors, type scale, spacing, buttons
@@ -19,7 +21,7 @@ portfolio-site/
 │   └── files/              downloads such as the resume PDF
 ├── docs/                   source material, not published (see docs/README.md)
 │   ├── projects/           notes per project (fill in TO FILL)
-│   ├── resume/             notes for Resume and About
+│   ├── resume/             notes for Resume and the home page
 │   ├── profdev/            portfolio plan, AI-use log, hours log
 │   └── private/            group work, drafts, ProfDev documents (not in git)
 └── .github/workflows/      automatic deploy to GitHub Pages

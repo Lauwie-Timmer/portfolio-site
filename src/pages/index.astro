@@ -1,31 +1,128 @@
 ---
+// Home page = About page: who I am, with doors to the rest of the site.
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import TaglineReveal from '../components/TaglineReveal.astro';
 import Todo from '../components/Todo.astro';
 import Icon from '../components/Icon.astro';
+import { Content as Story } from '../data/story.md';
+import { about, proof, offerings, academic, path } from '../data/about';
+import { site, showTodos } from '../data/site';
 import { url } from '../lib/url';
 
-const featured = (await getCollection('projects'))
+const projects = await getCollection('projects');
+const featured = projects
   .filter((p) => p.data.featured)
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 3);
+
+// The project count is filled in automatically.
+const facts = proof
+  .map((p) => (p.href === 'projects' && !p.value ? { ...p, value: String(projects.length) } : p))
+  .filter((p) => p.value);
+const factTodos = proof.filter((p) => !p.value && p.todo).map((p) => p.todo as string);
+
+const hasPhoto = Boolean(site.photo);
+const showPhotoSlot = hasPhoto || showTodos;
 ---
-<Base>
-  <section class="hero container">
-    <p class="eyebrow" data-reveal>Applied Mathematics · University of Twente</p>
-    <h1 class="hero-title" data-reveal>Applied mathematician<br /> turning models into working tools</h1>
-    <p class="hero-sub t-lg muted" data-reveal>
-      I'm Laurens Timmer. I build mathematical models of traffic, hospitals and algorithms,
-      and write the code to test them. Below are my university projects and what I learned from each one.
-    </p>
-    <div class="hero-actions" data-reveal>
-      <a class="btn btn-primary" href={url('projects')}>View my projects <Icon name="arrowRight" /></a>
-      <a class="text-link t-sm" href={url('resume')}>Or read my resume</a>
+<Base description={site.description}>
+  <section class:list={['hero container', { 'has-photo': showPhotoSlot }]}>
+    <div class="hero-text">
+      <p class="eyebrow" data-reveal>Applied Mathematics · University of Twente</p>
+      <h1 class="hero-title" data-reveal>Hi, I'm Laurens.<br /> I turn models into working tools.</h1>
+      <p class="hero-sub t-lg muted" data-reveal>
+        Applied Mathematics student at the University of Twente and freelance developer.
+        I build models of traffic, hospitals and algorithms, and the software that puts them to use.
+      </p>
+      <dl class="status t-sm" data-reveal>
+        <div><dt>Now</dt><dd>{about.now}</dd></div>
+        {about.openTo && <div><dt>Open to</dt><dd>{about.openTo}</dd></div>}
+      </dl>
+      <div class="hero-actions" data-reveal>
+        <a class="btn btn-primary" href={url('projects')}>See my projects <Icon name="arrowRight" /></a>
+        <a class="btn btn-ghost" href={url('contact')}>Get in touch</a>
+      </div>
+      <Todo items={[
+        'Check that the headline and intro sound like you',
+        ...(about.openTo ? [] : ['"Open to" line (src/data/about.ts): e.g. freelance projects and the master\'s start you are aiming for']),
+      ]} />
     </div>
-    <p class="proof t-sm muted" data-reveal>BSc thesis on route choice models · Freelance AI automation developer</p>
-    <Todo items={['Check that the headline and intro sound like you', 'Add a photo or visual to the hero if you want one']} />
+    {showPhotoSlot && (
+      <figure class="photo card" data-reveal>
+        {hasPhoto
+          ? <img src={url(site.photo)} alt="Laurens Timmer" width="640" height="800" />
+          : <div class="photo-empty" role="img" aria-label="Photo placeholder"><span class="mono t-xs">TO FILL: your photo<br />public/images/profile.jpg</span></div>}
+      </figure>
+    )}
+  </section>
+
+  <section class="section container story" id="about" aria-labelledby="story-h">
+    <div data-reveal>
+      <p class="eyebrow">My story</p>
+      <h2 id="story-h" class="t-3xl">Mathematics first, code close behind</h2>
+    </div>
+    <div class="story-text" data-reveal>
+      <Story />
+      <Todo items={['Rewrite the story in your own words (src/data/story.md): what drives you, and what you want to do next']} />
+    </div>
+  </section>
+
+  <section class="container facts" aria-label="Key facts">
+    <ul class="facts-grid">
+      {facts.map((f) => (
+        <li data-reveal>
+          <a class="fact card" href={url(f.href)}>
+            <span class="fact-value">{f.value}</span>
+            <span class="fact-label t-sm muted">{f.label}</span>
+            <span class="fact-arrow"><Icon name="arrowUpRight" size={16} /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <Todo items={factTodos} />
+  </section>
+
+  <section class="section container" id="work-with-me" aria-labelledby="paths-h">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="eyebrow">Work with me</p>
+        <h2 id="paths-h" class="t-3xl">Freelance projects and master's applications</h2>
+      </div>
+    </div>
+    <div class="paths">
+      <article class="card path-card" data-reveal>
+        <p class="eyebrow">For clients</p>
+        <h3 class="t-2xl">Freelance projects</h3>
+        <ul class="offerings">
+          {offerings.map((o) => (
+            <li><strong>{o.title}</strong><span class="muted">{o.text}</span></li>
+          ))}
+        </ul>
+        <div class="actions">
+          <a class="btn btn-primary" href={url('contact')}>Start a conversation <Icon name="arrowRight" /></a>
+          {site.upwork && <a class="btn btn-ghost" href={site.upwork} rel="noopener" target="_blank">Upwork profile <Icon name="arrowUpRight" /></a>}
+        </div>
+      </article>
+      <article class="card path-card" data-reveal>
+        <p class="eyebrow">For universities</p>
+        <h3 class="t-2xl">Master's applications</h3>
+        <ul class="offerings">
+          {academic.map((a) => (
+            <li><strong>{a.title}</strong><span class="muted">{a.text}</span></li>
+          ))}
+        </ul>
+        <div class="actions">
+          <a class="btn btn-primary" href={url('resume')}>Read my resume <Icon name="arrowRight" /></a>
+          <a class="btn btn-ghost" href={url('projects/bsc-thesis-recursive-logit')}>The thesis</a>
+        </div>
+      </article>
+    </div>
+    <Todo items={[
+      'Check the three services: are these the jobs you want from this site?',
+      ...(site.upwork ? [] : ['Add your public Upwork profile link in src/data/site.ts (upwork)']),
+      'For universities: say which kind of master\'s you are aiming for once you know',
+    ]} />
   </section>
 
   <section class="section container" aria-labelledby="featured">
@@ -41,49 +138,99 @@ const featured = (await getCollection('projects'))
     </div>
   </section>
 
+  <section class="section container" id="path" aria-labelledby="path-h">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="eyebrow">My path</p>
+        <h2 id="path-h" class="t-3xl">From school to freelancing</h2>
+      </div>
+      <a class="text-link t-sm" href={url('resume')}>Full resume <Icon name="arrowRight" size={16} /></a>
+    </div>
+    <ol class="path-list">
+      {path.map((step) => (
+        <li data-reveal>
+          <span class="period mono t-sm muted">{step.period}</span>
+          <span class="step"><strong>{step.title}</strong><span class="muted">{step.org}</span></span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
   <TaglineReveal lines={['Every project here started', 'as a vague question and ended', 'as a model someone could use.']} />
   <div class="container"><Todo items={['Tagline above is a draft: rewrite it in your own words']} /></div>
 
-  <section class="section container about-teaser" aria-labelledby="about-h">
-    <div data-reveal>
-      <p class="eyebrow">About</p>
-      <h2 id="about-h" class="t-3xl">Mathematics first, code close behind</h2>
-    </div>
-    <div class="about-text" data-reveal>
-      <p class="t-lg muted">
-        I study Applied Mathematics at the University of Twente and follow the Creative Technology minor Smart Environments.
-        Next to my studies I build automations and apps as a freelance developer.
-      </p>
-      <a class="btn btn-ghost" href={url('about')}>More about me <Icon name="arrowRight" /></a>
-    </div>
-  </section>
-
   <section class="section container cta" aria-labelledby="cta-h" data-reveal>
-    <h2 id="cta-h" class="t-3xl">Want to talk about a project or a master's place?</h2>
+    <div class="cta-text">
+      <h2 id="cta-h" class="t-3xl">Want to talk about a project or a master's place?</h2>
+      {about.personal && <p class="t-lg muted">{about.personal}</p>}
+      <Todo items={about.personal ? [] : ['One personal sentence (src/data/about.ts, personal): what you do outside studying and work']} />
+    </div>
     <a class="btn btn-primary" href={url('contact')}>Get in touch <Icon name="arrowRight" /></a>
   </section>
 </Base>
 
 <style>
-  .hero { padding-top: 176px; padding-bottom: var(--s-700); display: grid; gap: var(--s-300); }
+  .hero { padding-top: 176px; padding-bottom: var(--s-700); display: grid; gap: var(--s-700); align-items: center; }
+  .hero.has-photo { grid-template-columns: minmax(0, 1fr) 280px; }
+  .hero-text { display: grid; gap: var(--s-300); justify-items: start; }
   .hero-title {
     max-width: 680px; font-size: 3.75rem; line-height: 1; letter-spacing: -0.03em; font-weight: 600;
     background: linear-gradient(90deg, #000000, #666666); -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .hero-sub { max-width: 680px; }
-  .hero-actions { display: flex; align-items: center; gap: var(--s-300); flex-wrap: wrap; }
-  .proof { font-family: var(--mono); }
+  .status { display: grid; gap: var(--s-75); margin: 0; padding: var(--s-100) var(--s-200); border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); }
+  .status div { display: flex; gap: var(--s-100); }
+  .status dt { font-family: var(--mono); font-size: .75rem; line-height: 1.25rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); min-width: 64px; }
+  .status dd { margin: 0; }
+  .hero-actions { display: flex; align-items: center; gap: var(--s-100); flex-wrap: wrap; }
+  .photo { margin: 0; padding: var(--s-75); }
+  .photo img, .photo-empty { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-lg); }
+  .photo-empty { display: grid; place-items: center; text-align: center; background: var(--todo-bg); color: var(--todo); border: 1px dashed #e0b24a; }
+
+  .story { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--s-500); align-items: start; }
+  .story-text { display: grid; gap: var(--s-200); max-width: 640px; }
+  .story-text :global(p) { font-size: 1.125rem; line-height: 1.75rem; color: #2b2b2b; }
+  .story-text :global(a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .story-text :global(a:hover) { text-decoration-thickness: 2px; }
+
+  .facts { padding-bottom: var(--s-400); }
+  .facts-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-200); }
+  .fact { position: relative; display: grid; gap: var(--s-75); height: 100%; padding: var(--s-300); text-decoration: none; transition: transform 500ms var(--ease), border-color 500ms var(--ease); }
+  .fact:hover { transform: translateY(-2px); border-color: #cfcbc2; }
+  .fact:active { transform: scale(0.98); }
+  .fact-value { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; }
+  .fact-label { padding-right: var(--s-300); }
+  .fact-arrow { position: absolute; top: var(--s-300); right: var(--s-300); color: var(--muted); }
+
+  .paths { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-300); }
+  .path-card { display: grid; gap: var(--s-200); align-content: start; padding: var(--s-400); }
+  .offerings { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-200); }
+  .offerings li { display: grid; gap: var(--s-25); padding-top: var(--s-200); border-top: 1px solid var(--line); }
+  .actions { display: flex; gap: var(--s-100); flex-wrap: wrap; margin-top: var(--s-75); }
+
   .text-link { display: inline-flex; align-items: center; gap: var(--s-50); font-weight: 600; text-decoration: none; color: var(--text); border-bottom: 1px solid var(--line); padding-bottom: var(--s-25); transition: border-color 500ms var(--ease); }
   .text-link:hover { border-color: var(--text); }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-300); }
-  .about-teaser { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--s-500); align-items: start; }
-  .about-text { display: grid; gap: var(--s-300); justify-items: start; }
+
+  .path-list { list-style: none; margin: 0; padding: 0; max-width: 760px; }
+  .path-list li { display: grid; grid-template-columns: 136px 1fr; gap: var(--s-300); padding: var(--s-200) 0; border-top: 1px solid var(--line); }
+  .path-list li:last-child { border-bottom: 1px solid var(--line); }
+  .step { display: grid; gap: var(--s-25); }
+
   .cta { display: flex; justify-content: space-between; align-items: center; gap: var(--s-300); flex-wrap: wrap; border-top: 1px solid var(--line); }
-  .cta h2 { max-width: 560px; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 640px) {
-    .hero { padding-top: 128px; }
+  .cta-text { display: grid; gap: var(--s-100); max-width: 600px; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .hero.has-photo { grid-template-columns: minmax(0, 1fr) 220px; }
+  }
+  @media (max-width: 720px) {
+    .hero { padding-top: 128px; gap: var(--s-400); }
+    .hero.has-photo { grid-template-columns: 1fr; }
+    .photo { max-width: 240px; order: -1; }
     .hero-title { font-size: 2.25rem; line-height: 2.5rem; }
-    .grid, .about-teaser { grid-template-columns: 1fr; }
+    .grid, .story, .paths { grid-template-columns: 1fr; }
+    .path-card { padding: var(--s-300); }
+    .path-list li { grid-template-columns: 1fr; gap: var(--s-50); }
   }
 </style>
